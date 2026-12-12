@@ -128,3 +128,15 @@ In normal operation, seeds are loaded by Dagster as part of the pipeline. Only r
 - A package's `require-dbt-version` constraint (e.g. the `dagster` package above declares
   `<2.0.0`) is **not enforced** by Fusion at `dbt deps` time — don't assume a package is
   incompatible just because its stated version range predates Fusion.
+- **Expect a `WARNING: Fetching column metadata using log_column_level_metadata macro is
+  deprecated...` on every dbt asset run — this is a known false positive, safe to ignore.**
+  `DbtCliResource.setup_for_execution()` in `dagster_dbt/core/resource.py` emits this warning
+  unconditionally whenever it finds the `dagster` package in `packages.yml`/`dependencies.yml`,
+  with no check for whether dbt-core or Fusion is in use. Verified against both the latest
+  released `dagster-dbt` (0.29.33) and the unreleased GitHub `master` branch — identical,
+  unconditional check in both as of this writing. For dbt-core users the warning is reasonable
+  (prefer the newer `fetch_column_metadata()` API), but under Fusion `fetch_column_metadata()` is
+  a guaranteed no-op (see above), so the macro is the *only* viable mechanism — there is no
+  "non-deprecated" alternative to switch to here. Don't try to remove the `dagster` package or the
+  post-hook in response to this warning; doing so would silently break column lineage/schema
+  metadata instead.
