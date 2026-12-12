@@ -11,9 +11,6 @@ wheels/
 .python-version.bak
 .bak
 
-#lockfiles to prevent conflicts
-uv.lock
-
 # IDE files
 .idea/
 .vscode/
