@@ -66,7 +66,17 @@ ASSIGNMENT_FILES: dict[int, list[str]] = {
 
 
 def init_warehouse_files():
-    """Create empty DuckDB files for all warehouse databases."""
+    """Create empty DuckDB files for all warehouse databases.
+
+    Files are created with an explicit, older on-disk storage format (STORAGE_VERSION
+    'v1.2.0') rather than the Python `duckdb` package's own default. DuckDB 2.0+ defaults to
+    its new v2.0.0 storage format for newly created files, which dbt v2 (Fusion)'s bundled
+    DuckDB engine cannot read (it only supports storage versions 64-66, i.e. pre-2.0 files) —
+    without this, every dbt command fails with "Trying to read a database file with version
+    number 999". The format is fixed at file creation time, so later connections from dlt or
+    the Python duckdb package (even on duckdb>=2.0) continue writing in the same compatible
+    format automatically.
+    """
     WAREHOUSE_DIR.mkdir(parents=True, exist_ok=True)
     for location in [
         INGEST_CALLS_WAREHOUSE,
@@ -75,7 +85,9 @@ def init_warehouse_files():
         DEV_WAREHOUSE_PATH,
         PROD_WAREHOUSE_PATH,
     ]:
-        con = duckdb.connect(database=str(location))
+        con = duckdb.connect()
+        con.execute(f"ATTACH '{location}' AS warehouse_init (STORAGE_VERSION 'v1.2.0')")
+        con.execute("DETACH warehouse_init")
         con.close()
         logger.info(f"Created {location}")
 

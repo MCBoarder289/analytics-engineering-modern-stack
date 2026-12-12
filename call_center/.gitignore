@@ -6,3 +6,4 @@ logs/
 profiles.yml
 
 package-lock.concurrent-update-lock
+dbt_internal_packages/
