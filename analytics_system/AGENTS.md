@@ -80,6 +80,11 @@ Note: this project runs on **dbt v2 (the Fusion engine)**, installed from the re
 the plain `dbt` package (not `dbt-core`). Fusion bundles its own native DuckDB engine, so there is
 no `dbt-duckdb` adapter dependency anywhere in this repo.
 
+If you see `WARNING: Fetching column metadata using log_column_level_metadata macro is
+deprecated...` on dbt asset runs, it's a known, harmless false positive — see the "dbt v2
+(Fusion) Quirks and Gotchas" section in [`call_center/AGENTS.md`](../call_center/AGENTS.md) for
+why it's unavoidable under Fusion and safe to ignore.
+
 ## Linting
 
 ```bash
