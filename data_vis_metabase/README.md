@@ -33,3 +33,13 @@ To gracefully shut down Metabase and its containers, run from this directory:
 ```bash
 docker compose down
 ```
+
+## Upgrading from previous versions
+
+If you had a previous copy of this repo and ran with the older version of the Dockerfile, you probably need to rebuild the images to start using the updates.
+
+To do this, simply run the build command here, which will rebuild the metabase image for you:
+
+```bash
+docker compose build --no-cache
+```
