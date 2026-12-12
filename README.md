@@ -10,7 +10,8 @@ The following sections will describe how to get this running locally in your env
 3. [Optional, but encouraged] Install [DuckDB](https://duckdb.org/install/) CLI so that you can easily explore the data (or you can use your preferred SQL IDE) 
 
 ### Installing Virtual Environments
-There are two virtual environments that need to be set up.
+There are two virtual environments that need to be set up. Each has a committed `uv.lock` so
+`uv sync` installs the exact same dependency versions this repo was built and tested against.
 
 The first is for the overall project here, which will include dependencies for data generation, dbt, and linting/formatting.
 
@@ -174,14 +175,27 @@ uv run mds reset all
 ## Upgrading an existing clone (Migration Guide)
 
 This repo tracks the latest major versions of dbt, Dagster, dlt, and DuckDB (as of this writing:
-dbt v2 / the Fusion engine, Dagster 1.13.x, dlt 1.33.x, DuckDB 2.x). If you already have a local
-clone and just pulled changes bumping any of these, follow these steps **in order**. Skipping the
-reset/regenerate steps is the most common cause of confusing post-upgrade failures, such as
-"table does not exist" errors from dbt or DuckDB storage-version mismatches.
+dbt v2 / the Fusion engine, Dagster 1.13.x, dlt 1.33.x, DuckDB 2.x). `uv.lock` and
+`analytics_system/uv.lock` are committed to the repo precisely so that pulling this branch gives
+you the exact same resolved dependency versions used to build and test it — if you already have a
+local clone and just pulled changes bumping any of these, follow these steps **in order**.
+Skipping the reset/regenerate steps is the most common cause of confusing post-upgrade failures,
+such as "table does not exist" errors from dbt or DuckDB storage-version mismatches.
 
-1. **Re-sync both virtual environments.** A `git pull` alone does not update an already-installed
-   `.venv` — you need to re-run `uv sync` in both places to actually pick up the new dependency
-   versions:
+> **One-time catch for existing clones:** `uv.lock`/`analytics_system/uv.lock` used to be
+> gitignored, so if you cloned this repo before they were committed, you already have local,
+> *untracked* copies of both files. Git refuses to pull/checkout over an untracked file it would
+> need to overwrite, so `git pull` may fail with something like "the following untracked working
+> tree files would be overwritten by merge." If that happens, remove your local copies first, then
+> pull:
+> ```bash
+> rm uv.lock analytics_system/uv.lock
+> git pull
+> ```
+
+1. **Re-sync both virtual environments** so the versions now pinned in the (freshly pulled)
+   lockfiles actually get installed — a `git pull` alone does not touch an already-installed
+   `.venv`:
    ```bash
    uv sync
 
