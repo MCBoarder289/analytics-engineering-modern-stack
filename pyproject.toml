@@ -5,13 +5,12 @@ description = "Monorepo for examples of analytics engineering in the modern data
 readme = "README.md"
 requires-python = "==3.13.5"
 dependencies = [
-    "dbt-core==1.11.8",
-    "dbt-duckdb==1.10.1",
+    "dbt==2.0.19",
     "faker==37.6.0",
     "numpy==2.3.3",
     "pandas==2.3.2",
-    "pyarrow==21.0.0",
-    "tzdata==2025.2",  # Transitive dependency but needed to be top-level for windows folks
+    "pyarrow==26.0.1",
+    "tzdata==2026.6",  # Transitive dependency but needed to be top-level for windows folks
     "mds",
 ]
 

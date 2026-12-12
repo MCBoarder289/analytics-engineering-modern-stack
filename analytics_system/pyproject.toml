@@ -3,14 +3,13 @@ name = "analytics_system"
 requires-python = "==3.13.5"
 version = "0.1.0"
 dependencies = [
-    "dagster==1.13.7",
-    "dagster-dbt==0.29.7",
-    "dagster-dlt==0.29.7",
-    "dbt-duckdb==1.10.1",
-    "dlt[duckdb]==1.30.0",
-    "filelock==3.19.1",  # used directly to serialize dlt.pipeline() state.json writes across processes
-    "pyarrow==21.0.0",
-    "tzdata==2025.2",  # Transitive dependency but needed to be top-level for windows folks
+    "dagster==1.13.33",
+    "dagster-dbt[dbt]==0.29.33",
+    "dagster-dlt==0.29.33",
+    "dlt[duckdb]==1.33.0",
+    "filelock==4.5.1",  # used directly to serialize dlt.pipeline() state.json writes across processes
+    "pyarrow==26.0.1",
+    "tzdata==2026.6",  # Transitive dependency but needed to be top-level for windows folks
 ]
 
 [dependency-groups]

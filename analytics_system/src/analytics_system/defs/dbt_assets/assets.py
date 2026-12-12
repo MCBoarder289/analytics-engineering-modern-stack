@@ -43,9 +43,14 @@ class CustomDagsterDbtTranslator(DagsterDbtTranslator):
     exclude=INCREMENTAL_SELECTOR,
     pool="duckdb_dbt",
     dagster_dbt_translator=CustomDagsterDbtTranslator(),
+    project=dbt_project,
 )
 def dbt_seeds(context: dg.AssetExecutionContext, dbt: DbtCliResource):
-    yield from dbt.cli(["build"], context=context).stream().fetch_row_counts().fetch_column_metadata()
+    # `fetch_row_counts()`/`fetch_column_metadata()` are dropped: both query dbt-core's adapter,
+    # which the dbt Fusion engine we run doesn't expose. Row counts have no Fusion workaround.
+    # Column metadata is instead emitted by the `dagster` package's `log_column_level_metadata`
+    # post-hook (see dbt_project.yml), which `stream()` picks up on its own.
+    yield from dbt.cli(["build"], context=context).stream()
 
 
 @dbt_assets(
@@ -53,6 +58,7 @@ def dbt_seeds(context: dg.AssetExecutionContext, dbt: DbtCliResource):
     select=INCREMENTAL_SELECTOR,
     partitions_def=DAILY_PARTITION,
     pool="duckdb_dbt",
+    project=dbt_project,
 )
 def dbt_analytics(context: dg.AssetExecutionContext, dbt: DbtCliResource):
     cli_args = ["build"]
@@ -65,4 +71,4 @@ def dbt_analytics(context: dg.AssetExecutionContext, dbt: DbtCliResource):
         }
         cli_args.extend(["--vars", json.dumps(dbt_vars)])
 
-    yield from dbt.cli(args=cli_args, context=context).stream().fetch_row_counts().fetch_column_metadata()
+    yield from dbt.cli(args=cli_args, context=context).stream()

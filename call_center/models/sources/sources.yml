@@ -11,9 +11,10 @@ sources:
       - name: _dlt_version
       - name: calls
         description: "Raw call records including agent, customer, duration, hold times, and transfer flags for each call event"
-        meta:
-          dagster:
-            asset_key: ['dlt_filesystem_calls_source_calls']
+        config:
+          meta:
+            dagster:
+              asset_key: ['dlt_filesystem_calls_source_calls']
 
   - name: ingest_crm
     database: ingest_crm
@@ -25,9 +26,10 @@ sources:
       - name: _dlt_version
       - name: crm
         description: "Raw CRM records including agent disposition, reason codes, and previous-issue flags per call"
-        meta:
-          dagster:
-            asset_key: ['dlt_filesystem_crm_source_crm']
+        config:
+          meta:
+            dagster:
+              asset_key: ['dlt_filesystem_crm_source_crm']
 
   - name: ingest_surveys
     database: ingest_surveys
@@ -39,6 +41,7 @@ sources:
       - name: _dlt_version
       - name: surveys
         description: "Raw survey responses including CSAT (1–5) and NPS (1–10) scores submitted by customers following a call"
-        meta:
-          dagster:
-            asset_key: ['dlt_filesystem_surveys_source_surveys']
+        config:
+          meta:
+            dagster:
+              asset_key: ['dlt_filesystem_surveys_source_surveys']
