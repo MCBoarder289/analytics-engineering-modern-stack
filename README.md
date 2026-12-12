@@ -85,6 +85,24 @@ The following command will bring up DuckDB's UI in your browser with everything 
 duckdb -ui -init scripts/warehouse-startup.sql
 ```
 
+### Generating and serving dbt docs
+This project runs dbt v2 (the Fusion engine), which requires this exact three-step sequence —
+build, then generate without recompiling, then serve with an explicit target path:
+
+```bash
+# 1. Build first — dbt docs generate doesn't forward --vars itself, so incremental models
+#    must already be built with the date window you want reflected in the docs
+uv run dbt build --project-dir call_center --profiles-dir call_center --vars '{"start_date": "2025-01-01", "end_date": "2025-01-31"}'
+
+# 2. Generate docs from the already-built state, skipping a (var-less) recompile
+uv run dbt docs generate --project-dir call_center --profiles-dir call_center --no-compile
+
+# 3. Serve the docs — pass --target-path explicitly; it is not inferred from --project-dir
+uv run dbt docs serve --project-dir call_center --target-path call_center/target
+```
+
+Then open the URL printed in the terminal (defaults to `http://127.0.0.1:8580`).
+
 ### Running Metabase
 Once you have built your data warehouse via Dagster, you can run metabase as a container using docker.
 
@@ -152,6 +170,48 @@ uv run mds reset metabase
 ```bash
 uv run mds reset all
 ```
+
+## Upgrading an existing clone (Migration Guide)
+
+This repo tracks the latest major versions of dbt, Dagster, dlt, and DuckDB (as of this writing:
+dbt v2 / the Fusion engine, Dagster 1.13.x, dlt 1.33.x, DuckDB 2.x). If you already have a local
+clone and just pulled changes bumping any of these, follow these steps **in order**. Skipping the
+reset/regenerate steps is the most common cause of confusing post-upgrade failures, such as
+"table does not exist" errors from dbt or DuckDB storage-version mismatches.
+
+1. **Re-sync both virtual environments.** A `git pull` alone does not update an already-installed
+   `.venv` — you need to re-run `uv sync` in both places to actually pick up the new dependency
+   versions:
+   ```bash
+   uv sync
+
+   cd analytics_system
+   uv sync
+   cd ..
+   ```
+2. **Reinstall dbt packages.** `call_center/packages.yml`/`package-lock.yml` may have changed
+   between versions (for example, picking up a new package needed for the upgrade):
+   ```bash
+   uv run dbt deps --project-dir call_center --profiles-dir call_center
+   ```
+3. **Reset all local state.** A major version bump — especially DuckDB — can change the on-disk
+   file format or warehouse schema shape in ways that aren't compatible with state left over from
+   the previous version:
+   ```bash
+   uv run mds reset all
+   ```
+4. **Regenerate the source data**, since `reset all` also clears out the generated parquet files:
+   ```bash
+   uv run mds generate-source-data
+   ```
+5. **Re-run `init-env`** if your `.env`/`profiles.yml` are missing or you're unsure they're still
+   valid (safe to re-run even if nothing changed):
+   ```bash
+   uv run mds init-env --no-prompt
+   ```
+6. **Rematerialize everything in Dagster** (`dg dev` → "Materialize All", or `dg launch`) to
+   confirm the whole pipeline runs cleanly end-to-end on the new versions before you start making
+   further changes.
 
 ## High Level Structure of the monorepo
 

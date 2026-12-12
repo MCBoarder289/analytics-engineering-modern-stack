@@ -43,6 +43,11 @@ uv run mds init-env
 uv run mds init-env --no-prompt   # skip overwrite confirmations
 ```
 
+This also creates empty placeholder DuckDB warehouse files, pinned to an older on-disk storage
+format (`STORAGE_VERSION 'v1.2.0'`) so they stay readable by dbt v2 (Fusion)'s bundled DuckDB
+engine, which only supports pre-2.0 storage formats. The format is fixed at file creation, so it's
+unaffected by whichever `duckdb` client version dlt/Dagster later use to write to them.
+
 ### `reset`
 Resets state for one or more components. Useful when starting fresh or debugging.
 Targets can be combined in a single command.

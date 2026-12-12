@@ -2,6 +2,10 @@
 
 This directory is the dbt transformation project. It is **not** a Python package and has no virtual environment of its own — dbt runs through the **repo root venv**.
 
+> This project runs on **dbt v2 (the Fusion engine)**, installed as the plain `dbt` package (not
+> `dbt-core`/`dbt-duckdb`). Fusion bundles its own native DuckDB engine and has no dbt-core
+> adapter — see the Fusion-specific notes below before assuming dbt-core behavior/docs apply.
+
 ## Running dbt Commands
 
 Always run dbt from the **repo root** using `uv run`, passing `--project-dir` and `--profiles-dir`:
@@ -99,4 +103,28 @@ In normal operation, seeds are loaded by Dagster as part of the pipeline. Only r
 - **All incremental models require `--vars '{"start_date": "...", "end_date": "..."}'`** — omitting them causes a compilation error. Use `--full-refresh` to bypass incremental logic entirely.
 - SQL files use DuckDB dialect. Avoid Snowflake/BigQuery/Redshift-specific syntax.
 - The warehouse file is `data/warehouse_dev.duckdb` at the repo root. Dagster must have run at least the ingestion assets before dbt models can be built.
-- `target/` and `dbt_packages/` are gitignored — don't commit them.
+- `target/`, `dbt_packages/`, and `dbt_internal_packages/` are gitignored — don't commit them.
+
+## dbt v2 (Fusion) Quirks and Gotchas
+
+- **`dbt docs generate` doesn't forward `--vars` internally.** It recompiles incremental models
+  without the date-window vars, which fails. Work around it by building first, then generating
+  docs without recompiling:
+  ```bash
+  uv run dbt build --project-dir call_center --profiles-dir call_center --vars '{"start_date": "2025-01-01", "end_date": "2025-01-31"}'
+  uv run dbt docs generate --project-dir call_center --profiles-dir call_center --no-compile
+  ```
+- **`dbt docs serve` doesn't resolve `--target-path` from `--project-dir`.** Pass it explicitly or
+  `docs serve` will fail with "Information schema not found":
+  ```bash
+  uv run dbt docs serve --project-dir call_center --target-path call_center/target
+  ```
+- **Row counts and column metadata aren't fetched through dagster-dbt's dbt-core adapter path**
+  (`fetch_row_counts()`/`fetch_column_metadata()` in `analytics_system`'s `@dbt_assets` ops) since
+  Fusion has no dbt-core adapter to query. Column schema/lineage metadata is instead emitted via
+  the `dagster` dbt package's `log_column_level_metadata` macro, wired as a project-wide
+  `+post-hook` in `dbt_project.yml` (package installed via git in `packages.yml`). Row counts have
+  no equivalent workaround under Fusion and are simply unavailable.
+- A package's `require-dbt-version` constraint (e.g. the `dagster` package above declares
+  `<2.0.0`) is **not enforced** by Fusion at `dbt deps` time — don't assume a package is
+  incompatible just because its stated version range predates Fusion.

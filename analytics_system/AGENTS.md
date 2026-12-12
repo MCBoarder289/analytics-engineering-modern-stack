@@ -73,9 +73,12 @@ analytics_system/
 | `dagster-dbt` | Dagster ↔ dbt integration (wraps `call_center/` project) |
 | `dagster-dlt` | Dagster ↔ dlt integration for ingestion pipelines |
 | `dlt[duckdb]` | Data load tool, ingests parquet → DuckDB |
-| `dbt-duckdb` | dbt adapter for DuckDB |
 | `dagster-webserver` | (dev) UI server |
 | `dagster-dg-cli` | (dev) `dg` CLI for launching assets |
+
+Note: this project runs on **dbt v2 (the Fusion engine)**, installed from the repo-root venv as
+the plain `dbt` package (not `dbt-core`). Fusion bundles its own native DuckDB engine, so there is
+no `dbt-duckdb` adapter dependency anywhere in this repo.
 
 ## Linting
 
