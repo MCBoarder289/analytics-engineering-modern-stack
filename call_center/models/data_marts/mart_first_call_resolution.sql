@@ -14,9 +14,8 @@ with disqualifying_callbacks as (
         and same_sub_reason_flag
         and callback_previous_issue_flag
         {% if is_incremental() %}
-          and cast(original_created_ts as date) 
-          between DATE '{{ var("start_date") }}' - INTERVAL '{{ var("lookback_days", 7) }} day'
-          and DATE '{{ var("end_date") }}'
+          and cast(original_created_ts as date) >= DATE '{{ var("start_date") }}' - INTERVAL '{{ var("lookback_days", 7) }} day'
+          and cast(original_created_ts as date) < DATE '{{ var("end_date") }}'
         {% endif %}
 )
 
@@ -37,7 +36,6 @@ select
 
     {% if is_incremental() %}
       where
-        cast(crm.created_ts as date) 
-         between DATE '{{ var("start_date") }}' - INTERVAL '{{ var("lookback_days", 7) }} day'
-          and DATE '{{ var("end_date") }}'
+        cast(crm.created_ts as date) >= DATE '{{ var("start_date") }}' - INTERVAL '{{ var("lookback_days", 7) }} day'
+          and cast(crm.created_ts as date) < DATE '{{ var("end_date") }}'
     {% endif %}

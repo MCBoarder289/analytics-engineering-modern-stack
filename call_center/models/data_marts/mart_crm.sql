@@ -12,7 +12,8 @@ with stg_data as (
     select *
     from {{ ref('stg_crm') }}
     {% if is_incremental() %}
-      where created_ts between '{{ var("start_date") }}' and '{{ var("end_date") }}' 
+      where created_ts >= '{{ var("start_date") }}'
+        and created_ts < '{{ var("end_date") }}'
     {% endif %}
 )
 

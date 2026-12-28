@@ -12,7 +12,8 @@ with fcr as (
     from {{ ref('mart_first_call_resolution') }}
     {% if is_incremental() %}
     {# Need to implement a lookback period because FCR develops over time #}
-      where cast(fcr_date as date) between CAST('{{ var("start_date") }}' AS DATE) - INTERVAL '{{ var("lookback_days", 7) }} day' and CAST('{{ var("end_date") }}' AS DATE)
+      where cast(fcr_date as date) >= CAST('{{ var("start_date") }}' AS DATE) - INTERVAL '{{ var("lookback_days", 7) }} day'
+        and cast(fcr_date as date) < CAST('{{ var("end_date") }}' AS DATE)
     {% endif %}
 ),
 

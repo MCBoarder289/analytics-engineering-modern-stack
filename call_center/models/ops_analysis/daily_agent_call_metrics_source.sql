@@ -11,7 +11,8 @@ with calls as (
     select *
     from {{ ref('mart_calls') }}
     {% if is_incremental() %}
-      where start_ts between '{{ var("start_date") }}' and '{{ var("end_date") }}'
+      where start_ts >= '{{ var("start_date") }}'
+        and start_ts < '{{ var("end_date") }}'
     {% endif %}
 ),
 

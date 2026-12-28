@@ -14,7 +14,8 @@ with source as (
     from {{ source('ingest_crm', 'crm') }}
     {# In the incremental block, can add a lookback window that will subtract x days from the start date #}
     {% if is_incremental() %}
-        where created_ts between '{{ var("start_date") }}' and '{{ var("end_date") }}' 
+        where created_ts >= '{{ var("start_date") }}'
+        and created_ts < '{{ var("end_date") }}'
     {% endif %}
   ),
   {# This is a good example to have students handle de-duplication here vs. in ingest #}
