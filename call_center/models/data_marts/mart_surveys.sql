@@ -12,7 +12,8 @@ with stg_data as (
     select *
     from {{ ref('stg_surveys') }}
     {% if is_incremental() %}
-      where response_ts between '{{ var("start_date") }}' and '{{ var("end_date") }}' 
+      where response_ts >= '{{ var("start_date") }}'
+        and response_ts < '{{ var("end_date") }}'
     {% endif %}
 )
 
