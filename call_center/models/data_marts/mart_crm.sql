@@ -23,7 +23,7 @@ select
  ,agents.agent_name
  ,stg_data.call_id
  ,stg_data.customer_id
- ,customers.program AS customer_program
+ ,customers.program as customer_program
  ,stg_data.reason_code
  ,stg_data.sub_reason_code
  ,stg_data.previous_issue_flag

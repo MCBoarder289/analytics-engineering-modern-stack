@@ -12,8 +12,8 @@ with surveys as (
     from {{ ref('mart_surveys') }}
     {% if is_incremental() %}
     {# Need to implement a lookback period for late-arriving surveys on ingestion date #}
-      where cast(sent_ts as date) >= CAST('{{ var("start_date") }}' AS DATE) - INTERVAL '{{ var("lookback_days", 7) }} day'
-      and cast(sent_ts as date) < CAST('{{ var("end_date") }}' AS DATE)
+      where cast(sent_ts as date) >= cast('{{ var("start_date") }}' as date) - INTERVAL '{{ var("lookback_days", 7) }} day'
+      and cast(sent_ts as date) < cast('{{ var("end_date") }}' as date)
     {% endif %}
 ),
 
@@ -21,10 +21,10 @@ surveys_agg as (
     select
      surveys.agent_id
      ,surveys.agent_name
-     ,cast(surveys.sent_ts as date) AS survey_date
+     ,cast(surveys.sent_ts as date) as survey_date
      ,sum(surveys.csat) as csat_sum
-     ,sum(nps_calc) as nps_calc_sum
-     ,count(1) as survey_count
+     ,sum(surveys.nps_calc) as nps_calc_sum
+     ,count(*) as survey_count
 
     from surveys
 
@@ -39,7 +39,7 @@ select
     s.*
     ,a.manager_id
     ,m.manager_name
-    ,NOW() as warehouse_updated_ts
+    ,now() as warehouse_updated_ts
 
     from surveys_agg as s
     inner join {{ ref('agent_assignments') }} as a

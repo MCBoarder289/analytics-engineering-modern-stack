@@ -23,17 +23,17 @@ select
  ,stg_data.agent_id
  ,agents.agent_name
  ,stg_data.customer_id
- ,customers.program AS customer_program
+ ,customers.program as customer_program
  ,stg_data.sent_ts
  ,stg_data.response_ts
- ,DATE_DIFF('day', stg_data.sent_ts, stg_data.response_ts) AS days_to_respond
+ ,DATE_DIFF('day', stg_data.sent_ts, stg_data.response_ts) as days_to_respond
  ,stg_data.csat
  ,stg_data.nps
  ,case 
     when stg_data.nps <= 6 then -1
     when stg_data.nps between 7 and 8 then 0
     when stg_data.nps >= 9 then 1
-    end AS nps_calc 
+    end as nps_calc 
  ,NOW() as warehouse_updated_ts
 
 from stg_data

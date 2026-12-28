@@ -20,11 +20,11 @@ call_agg as (
 select
  calls.agent_id
  ,calls.agent_name
- ,cast(calls.start_ts as date) AS call_date
+ ,cast(calls.start_ts as date) as call_date
  ,sum(calls.duration_s) as duration_sum
  ,sum(calls.hold_time_during_call_s) as agent_hold_time_sum
- ,sum(case when transfer_flag = TRUE then 1 else 0 end) as transfer_sum
- ,count(1) as call_count
+ ,sum(case when calls.transfer_flag = TRUE then 1 else 0 end) as transfer_sum
+ ,count(*) as call_count
 
  from calls
 
@@ -39,7 +39,7 @@ select
     c.*
     ,a.manager_id
     ,m.manager_name
-    ,NOW() as warehouse_updated_ts
+    ,now() as warehouse_updated_ts
 
     from call_agg as c
     inner join {{ ref('agent_assignments') }} as a

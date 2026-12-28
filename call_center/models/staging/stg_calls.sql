@@ -31,16 +31,16 @@ with source as (
         ,s.hold_time_during_call_s
         ,s.transfer_flag
         ,row_number() over (partition by s.call_id order by dlt.inserted_at desc) as row_number
-        ,NOW() as warehouse_updated_ts
+        ,now() as warehouse_updated_ts
 
-      from source s
+      from source as s
 
         inner join (
             select
                 load_id
                 ,inserted_at
             from {{ source('ingest_calls', '_dlt_loads') }}
-        ) dlt
+        ) as dlt
             on s._dlt_load_id = dlt.load_id
   )
   
