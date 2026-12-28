@@ -22,7 +22,7 @@ select
  ,stg_data.agent_id
  ,agents.agent_name
  ,stg_data.customer_id
- ,customers.program AS customer_program
+ ,customers.program as customer_program
  ,stg_data.queue_hold_time
  ,stg_data.start_ts
  ,stg_data.end_ts
