@@ -11,7 +11,8 @@ with call_metrics_src as (
     select *
     from {{ ref('daily_agent_call_metrics_source') }}
     {% if is_incremental() %}
-      where call_date between '{{ var("start_date") }}' and '{{ var("end_date") }}'
+      where call_date >= cast(date_trunc('month', cast('{{ var("start_date") }}' as date) - INTERVAL '{{ var("lookback_days", 7) }} day') as date)
+        and call_date < cast('{{ var("end_date") }}' as date)
     {% endif %}
 ),
 
@@ -19,7 +20,8 @@ crm_metrics_src as (
     select *
     from {{ ref('daily_agent_crm_metrics_source') }}
     {% if is_incremental() %}
-      where call_date between '{{ var("start_date") }}' and '{{ var("end_date") }}'
+      where call_date >= cast(date_trunc('month', cast('{{ var("start_date") }}' as date) - INTERVAL '{{ var("lookback_days", 7) }} day') as date)
+        and call_date < cast('{{ var("end_date") }}' as date)
     {% endif %}
 ),
 
@@ -27,7 +29,8 @@ survey_metrics_src as (
     select *
     from {{ ref('daily_agent_survey_metrics_source') }}
     {% if is_incremental() %}
-      where survey_date between '{{ var("start_date") }}' and '{{ var("end_date") }}'
+      where survey_date >= cast(date_trunc('month', cast('{{ var("start_date") }}' as date) - INTERVAL '{{ var("lookback_days", 7) }} day') as date)
+        and survey_date < cast('{{ var("end_date") }}' as date)
     {% endif %}
 ),
 

@@ -14,7 +14,8 @@ with source as (
     from {{ source('ingest_calls', 'calls') }}
     {# In the incremental block, can add a lookback window that will subtract x days from the start date #}
     {% if is_incremental() %}
-        where start_ts between '{{ var("start_date") }}' and '{{ var("end_date") }}' 
+        where start_ts >= '{{ var("start_date") }}'
+        and start_ts < '{{ var("end_date") }}'
     {% endif %}
   )
 
@@ -32,7 +33,7 @@ with source as (
 
   The final CTE must produce these columns:
     call_id, agent_id, customer_id, queue_hold_time, start_ts, end_ts,
-    duration_s, hold_time_during_call_s, transfer_flag, NOW() as warehouse_updated_ts
+    duration_s, hold_time_during_call_s, transfer_flag, now() as warehouse_updated_ts
 
   Hint: Without deduplication, the unique test on call_id in mart_calls will fail.
   You can observe this failure in the Dagster asset checks after running the pipeline.
@@ -50,6 +51,6 @@ select
     ,duration_s
     ,hold_time_during_call_s
     ,transfer_flag
-    ,NOW() as warehouse_updated_ts
+    ,now() as warehouse_updated_ts
 
     from source

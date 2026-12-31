@@ -14,7 +14,8 @@ with source as (
     from {{ source('ingest_crm', 'crm') }}
     {# In the incremental block, can add a lookback window that will subtract x days from the start date #}
     {% if is_incremental() %}
-        where created_ts between '{{ var("start_date") }}' and '{{ var("end_date") }}' 
+        where created_ts >= '{{ var("start_date") }}'
+        and created_ts < '{{ var("end_date") }}'
     {% endif %}
   ),
   {# This is a good example to have students handle de-duplication here vs. in ingest #}
@@ -29,16 +30,16 @@ with source as (
         ,s.previous_issue_flag
         ,s.created_ts
         ,row_number() over (partition by s.crm_id order by dlt.inserted_at desc) as row_number
-        ,NOW() as warehouse_updated_ts
+        ,now() as warehouse_updated_ts
 
-      from source s
+      from source as s
 
         inner join (
             select
                 load_id
                 ,inserted_at
             from {{ source('ingest_crm', '_dlt_loads') }}
-        ) dlt
+        ) as dlt
             on s._dlt_load_id = dlt.load_id
   )
   
